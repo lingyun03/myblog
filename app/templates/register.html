@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+
+{% block title %}注册 - 科技博客{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="auth-card glass-card">
+                <div class="auth-header text-center">
+                    <div class="auth-icon">
+                        <i class="bi bi-person-plus-fill"></i>
+                    </div>
+                    <h2 class="auth-title">用户注册</h2>
+                    <p class="auth-subtitle">创建您的科技博客账号</p>
+                </div>
+
+                <form method="POST" class="auth-form">
+                    {{ form.hidden_tag() }}
+
+                    <!-- 账号输入 -->
+                    <div class="form-group mb-4">
+                        <label class="form-label tech-label">
+                            <i class="bi bi-hash me-2"></i>{{ form.username.label.text }}
+                        </label>
+                        {{ form.username }}
+                        {% if form.username.errors %}
+                            {% for error in form.username.errors %}
+                            <div class="error-message">
+                                <i class="bi bi-exclamation-circle me-1"></i>{{ error }}
+                            </div>
+                            {% endfor %}
+                        {% endif %}
+                        <div class="form-hint">
+                            <i class="bi bi-info-circle me-1"></i>
+                            账号只能由4-20位纯数字组成
+                        </div>
+                    </div>
+
+                    <!-- 密码输入 -->
+                    <div class="form-group mb-4">
+                        <label class="form-label tech-label">
+                            <i class="bi bi-lock me-2"></i>{{ form.password.label.text }}
+                        </label>
+                        <div class="password-input-wrapper">
+                            {{ form.password }}
+                            <button type="button" class="password-toggle" onclick="togglePassword('password')">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+                        {% if form.password.errors %}
+                            {% for error in form.password.errors %}
+                            <div class="error-message">
+                                <i class="bi bi-exclamation-circle me-1"></i>{{ error }}
+                            </div>
+                            {% endfor %}
+                        {% endif %}
+                        <div class="form-hint">
+                            <i class="bi bi-shield-check me-1"></i>
+                            密码至少8位，需同时包含字母和数字
+                        </div>
+                    </div>
+
+                    <!-- 确认密码 -->
+                    <div class="form-group mb-4">
+                        <label class="form-label tech-label">
+                            <i class="bi bi-lock-fill me-2"></i>{{ form.password2.label.text }}
+                        </label>
+                        <div class="password-input-wrapper">
+                            {{ form.password2 }}
+                            <button type="button" class="password-toggle" onclick="togglePassword('password2')">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+                        {% if form.password2.errors %}
+                            {% for error in form.password2.errors %}
+                            <div class="error-message">
+                                <i class="bi bi-exclamation-circle me-1"></i>{{ error }}
+                            </div>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+
+                    <!-- 验证码 -->
+                    <div class="form-group mb-4">
+                        <label class="form-label tech-label">
+                            <i class="bi bi-shield-lock me-2"></i>{{ form.captcha.label.text }}
+                        </label>
+                        <div class="captcha-wrapper">
+                            <div class="captcha-input">
+                                {{ form.captcha }}
+                            </div>
+                            <div class="captcha-image">
+                                <img src="{{ url_for('main.captcha') }}"
+                                     id="captcha-img"
+                                     alt="验证码"
+                                     class="captcha-img">
+                                <button type="button" class="captcha-refresh" onclick="refreshCaptcha()">
+                                    <i class="bi bi-arrow-clockwise"></i>
+                                </button>
+                            </div>
+                        </div>
+                        {% if form.captcha.errors %}
+                            {% for error in form.captcha.errors %}
+                            <div class="error-message">
+                                <i class="bi bi-exclamation-circle me-1"></i>{{ error }}
+                            </div>
+                            {% endfor %}
+                        {% endif %}
+                        <div class="form-hint">
+                            <i class="bi bi-image me-1"></i>
+                            请输入图片中的4位验证码，点击图片可刷新
+                        </div>
+                    </div>
+
+                    <!-- 提交按钮 -->
+                    <div class="form-group mt-4">
+                        {{ form.submit }}
+                    </div>
+                </form>
+
+                <div class="auth-footer text-center mt-4">
+                    <p class="mb-0">
+                        已有账号？
+                        <a href="{{ url_for('main.login') }}" class="auth-link">
+                            立即登录 <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// 刷新验证码
+function refreshCaptcha() {
+    const captchaImg = document.getElementById('captcha-img');
+    captchaImg.src = "{{ url_for('main.refresh_captcha') }}?" + new Date().getTime();
+}
+
+// 点击图片刷新验证码
+document.getElementById('captcha-img').addEventListener('click', refreshCaptcha);
+
+// 切换密码可见性
+function togglePassword(fieldId) {
+    const field = document.getElementById(fieldId);
+    const icon = event.currentTarget.querySelector('i');
+
+    if (field.type === 'password') {
+        field.type = 'text';
+        icon.classList.remove('bi-eye');
+        icon.classList.add('bi-eye-slash');
+    } else {
+        field.type = 'password';
+        icon.classList.remove('bi-eye-slash');
+        icon.classList.add('bi-eye');
+    }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+
+{% block title %}首页 - 科技博客{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Hero区域 -->
+    <section class="hero-section text-center mb-5">
+        <div class="hero-content">
+            <h1 class="hero-title">
+                <span class="glitch" data-text="TechBlog">TechBlog</span>
+            </h1>
+            <p class="hero-subtitle">
+                <i class="bi bi-code-slash me-2"></i>
+                探索科技前沿，分享技术心得
+            </p>
+            <div class="hero-stats mt-4">
+                <div class="stat-item">
+                    <i class="bi bi-file-earmark-text"></i>
+                    <span class="stat-number">{{ pagination.total if pagination else 0 }}</span>
+                    <span class="stat-label">篇文章</span>
+                </div>
+                <div class="stat-item">
+                    <i class="bi bi-people"></i>
+                    <span class="stat-number">{{ users_count if users_count else 0 }}</span>
+                    <span class="stat-label">位用户</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 文章列表 -->
+    <section class="posts-section">
+        <div class="section-header mb-4">
+            <h2 class="section-title">
+                <i class="bi bi-journal-text me-2"></i>最新文章
+            </h2>
+            <div class="section-line"></div>
+        </div>
+
+        {% if posts %}
+        <div class="row g-4">
+            {% for post in posts %}
+            <div class="col-md-6 col-lg-4">
+                <article class="post-card glass-card">
+                    <div class="post-card-header">
+                        <div class="post-category">
+                            <i class="bi bi-tag me-1"></i>技术
+                        </div>
+                        <div class="post-date">
+                            <i class="bi bi-calendar3 me-1"></i>
+                            {{ post.created_at.strftime('%Y-%m-%d') }}
+                        </div>
+                    </div>
+
+                    <div class="post-card-body">
+                        <h3 class="post-title">
+                            <a href="{{ url_for('main.post_detail', post_id=post.id) }}">
+                                {{ post.title }}
+                            </a>
+                        </h3>
+                        <p class="post-summary">{{ post.summary }}</p>
+                    </div>
+
+                    <div class="post-card-footer">
+                        <div class="post-author">
+                            <i class="bi bi-person-circle me-1"></i>
+                            <a href="{{ url_for('main.user_profile', username=post.author.username) }}">
+                                {{ post.author.username }}
+                            </a>
+                        </div>
+                        <a href="{{ url_for('main.post_detail', post_id=post.id) }}" class="read-more">
+                            阅读全文 <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+                </article>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- 分页 -->
+        {% if pagination and pagination.pages > 1 %}
+        <nav class="mt-5">
+            <ul class="pagination justify-content-center">
+                {% if pagination.has_prev %}
+                <li class="page-item">
+                    <a class="page-link glass-pagination" href="{{ url_for('main.index', page=pagination.prev_num) }}">
+                        <i class="bi bi-chevron-left"></i>
+                    </a>
+                </li>
+                {% endif %}
+
+                {% for page_num in pagination.iter_pages() %}
+                    {% if page_num %}
+                        {% if page_num == pagination.page %}
+                        <li class="page-item active">
+                            <span class="page-link glass-pagination active">{{ page_num }}</span>
+                        </li>
+                        {% else %}
+                        <li class="page-item">
+                            <a class="page-link glass-pagination" href="{{ url_for('main.index', page=page_num) }}">
+                                {{ page_num }}
+                            </a>
+                        </li>
+                        {% endif %}
+                    {% else %}
+                        <li class="page-item disabled">
+                            <span class="page-link glass-pagination">...</span>
+                        </li>
+                    {% endif %}
+                {% endfor %}
+
+                {% if pagination.has_next %}
+                <li class="page-item">
+                    <a class="page-link glass-pagination" href="{{ url_for('main.index', page=pagination.next_num) }}">
+                        <i class="bi bi-chevron-right"></i>
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+
+        {% else %}
+        <!-- 空状态 -->
+        <div class="empty-state text-center py-5">
+            <div class="empty-icon">
+                <i class="bi bi-journal-x"></i>
+            </div>
+            <h3 class="empty-title">暂无文章</h3>
+            <p class="empty-text">成为第一个发布文章的人吧！</p>
+            {% if current_user.is_authenticated %}
+            <a href="{{ url_for('main.new_post') }}" class="btn btn-primary btn-lg tech-btn mt-3">
+                <i class="bi bi-pencil-square me-2"></i>写文章
+            </a>
+            {% else %}
+            <a href="{{ url_for('main.register') }}" class="btn btn-primary btn-lg tech-btn mt-3">
+                <i class="bi bi-person-plus me-2"></i>立即注册
+            </a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

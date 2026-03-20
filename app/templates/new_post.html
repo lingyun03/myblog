@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}{% if post %}编辑文章{% else %}发布文章{% endif %} - 科技博客{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="post-editor-card glass-card">
+                <div class="editor-header">
+                    <h2 class="editor-title">
+                        {% if post %}
+                        <i class="bi bi-pencil me-2"></i>编辑文章
+                        {% else %}
+                        <i class="bi bi-file-earmark-plus me-2"></i>发布新文章
+                        {% endif %}
+                    </h2>
+                    <div class="editor-line"></div>
+                </div>
+
+                <form method="POST" class="editor-form">
+                    {{ form.hidden_tag() }}
+
+                    <!-- 标题输入 -->
+                    <div class="form-group mb-4">
+                        <label class="form-label tech-label">
+                            <i class="bi bi-type me-2"></i>{{ form.title.label.text }}
+                        </label>
+                        {{ form.title }}
+                        {% if form.title.errors %}
+                            {% for error in form.title.errors %}
+                            <div class="error-message">
+                                <i class="bi bi-exclamation-circle me-1"></i>{{ error }}
+                            </div>
+                            {% endfor %}
+                        {% endif %}
+                        <div class="form-hint">
+                            <i class="bi bi-info-circle me-1"></i>
+                            标题长度不超过100个字符
+                        </div>
+                    </div>
+
+                    <!-- 内容输入 -->
+                    <div class="form-group mb-4">
+                        <label class="form-label tech-label">
+                            <i class="bi bi-file-text me-2"></i>{{ form.content.label.text }}
+                        </label>
+                        {{ form.content }}
+                        {% if form.content.errors %}
+                            {% for error in form.content.errors %}
+                            <div class="error-message">
+                                <i class="bi bi-exclamation-circle me-1"></i>{{ error }}
+                            </div>
+                            {% endfor %}
+                        {% endif %}
+                        <div class="form-hint">
+                            <i class="bi bi-lightbulb me-1"></i>
+                            支持多段落文本，建议分段书写以提高可读性
+                        </div>
+                    </div>
+
+                    <!-- 操作按钮 -->
+                    <div class="form-actions">
+                        <a href="{{ url_for('main.index') }}" class="btn btn-outline-secondary tech-btn-outline">
+                            <i class="bi bi-x-lg me-2"></i>取消
+                        </a>
+                        {{ form.submit }}
+                    </div>
+                </form>
+            </div>
+
+            <!-- 写作提示 -->
+            <div class="writing-tips glass-card mt-4">
+                <h5 class="tips-title">
+                    <i class="bi bi-lightbulb-fill me-2"></i>写作小贴士
+                </h5>
+                <ul class="tips-list">
+                    <li><i class="bi bi-check-circle me-2"></i>使用清晰的标题概括文章主题</li>
+                    <li><i class="bi bi-check-circle me-2"></i>分段落组织内容，提高可读性</li>
+                    <li><i class="bi bi-check-circle me-2"></i>可以包含代码示例和技术细节</li>
+                    <li><i class="bi bi-check-circle me-2"></i>分享您的独特见解和经验</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
